@@ -30,3 +30,22 @@ jobs:
           persist-credentials: false
       - name: Proof gate (axiom audit, type-check, reject controls, gate self-test)
         run: proofs/check.sh
+
+  test:
+    name: Julia tests (${{ matrix.julia }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The [compat] floor and the current release.
+        julia: ['1.10', '1']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: ${{ matrix.julia }}
+      - name: Pkg.test()
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
